@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Film & Dizi Eleştirmenleri</title>
+  <style>
+    /* CSS kısımları aynı kalabilir, tasarımın çok güzel. Sadece ufak dokunuşlar yaptım. */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top, #4c000c, #000000 60%); color:#e5e7eb; padding:20px; min-height: 100vh; }
+    .app { max-width:1100px; margin:auto; background:rgba(67, 6, 6, 0.92); border-radius:22px; padding:24px; border:1px solid rgba(167, 30, 30, 0.35); box-shadow:0 0 40px rgba(0,0,0,.6); }
+    h1 { font-size:1.5rem; margin-bottom:4px; color: #ebe0e0; text-shadow: 0 0 8px rgba(114, 0, 26, 0.7); text-align: center; }
+    .subtitle { color:#ffccd5; font-size:.9rem; text-align: center; margin-bottom: 20px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content: center; margin-bottom: 20px; }
+    .tab { padding:8px 16px; background:rgba(97, 20, 20, 0.7); border:1px solid rgba(140, 42, 42, 0.45); border-radius:999px; cursor:pointer; color:#ebb2b2; transition:.15s; }
+    .tab.active { background:linear-gradient(to right,#390606,#811d1d); color:#ffdfdf; border-color: #ffb3c1; }
+    .layout { display:grid; grid-template-columns:1fr 1.5fr; gap:18px; }
+    @media(max-width:900px) { .layout { grid-template-columns:1fr; } }
+    .card { background:rgba(76, 0, 12, 0.4); border: 1px solid #4c000c; border-radius:12px; padding:16px; backdrop-filter: blur(3px); }
+    input, select, textarea { width:100%; padding:10px; margin: 8px 0; border-radius:10px; border:1px solid rgba(183, 137, 137, 0.4); background:#2a0f0f; color:#ffdddd; }
+    .btn-primary { width:100%; padding:12px; border:none; border-radius:999px; background: linear-gradient(to right, #72001a, #000000); color:#f4e6e6; cursor:pointer; font-weight: bold; margin-top: 10px; }
+    .item-card { background:#200b0b; padding:15px; border-radius:14px; border:1px solid rgba(132, 76, 76, 0.4); margin-bottom:12px; position: relative; }
+    .item-title { font-weight:bold; color: #ffccd5; margin-bottom: 5px; }
+    .stars { color:#ff4d4d; margin: 5px 0; letter-spacing: 2px; }
+    .meta { font-size:.8rem; color:#d6aaaa; }
+    .who-tag { display:inline-block; margin-top:8px; font-size:.75rem; padding:4px 10px; border-radius:999px; background:rgba(114, 0, 26, 0.5); color:#f9a8d4; }
+    .delete-btn, .izledik-btn { padding:5px 12px; border-radius:6px; cursor:pointer; font-size:.75rem; border:none; color: white; float: right; margin-left: 5px; }
+    .delete-btn { background:#991b1b; }
+    .izledik-btn { background:#16a34a; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; z-index:100; }
+    .modal-bg.active { display:flex; }
+    .modal { background:#280303; padding:25px; border-radius:20px; width:90%; max-width:400px; border:1px solid #72001a; text-align:center; }
+    .close-btn { margin-top:20px; padding:8px 20px; background:#4c000c; border:none; border-radius:8px; color:white; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🎬 Film & Dizi Eleştirmenleri</h1>
+    <div class="subtitle">Zehra &amp; Mete'nin ortak arşivi</div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-watched">İzlendi</button>
+      <button class="tab" id="tab-to-watch">İzlenecek</button>
+      <button class="tab" id="tab-recommend">✨ Bunu izleyin </button>
+      <button class="tab" id="tab-about">ℹ️ Hakkında</button>
+    </div>
+
+    <div class="layout">
+      <div class="side-panel">
+        <div class="card" id="section-watched">
+          <div style="font-weight:bold; margin-bottom:10px;">İzlendi Listesine Ekle</div>
+          <input id="w-title" placeholder="Film/Dizi adı" />
+          <select id="w-genre">
+            <option value="">Tür seç...</option>
+            <option>Dram</option><option>Romantik</option><option>Aksiyon</option>
+            <option>Komedi</option><option>Anime</option><option>Bilim kurgu</option>
+            <option>Gerilim</option><option>Korku & Gizem</option>
+          </select>
+          <input id="w-director" placeholder="Yönetmen (opsiyonel)" />
+          <select id="w-who">
+            <option value="">Kim izledi?</option>
+            <option>Zehra❤️</option><option>Mete❤️</option><option>İkimiz❤️❤️</option>
+          </select>
+          <select id="w-rating">
+            <option value="">Puan (1–5)</option>
+            <option value="1">⭐</option><option value="2">⭐⭐</option>
+            <option value="3">⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option>
+            <option value="5">⭐⭐⭐⭐⭐</option>
+          </select>
+          <input type="date" id="w-date" />
+          <textarea id="w-notes" placeholder="Kısa not..."></textarea>
+          <button class="btn-primary" id="add-watched">Ekle cnm</button>
+        </div>
+
+        <div class="card" id="section-to-watch" style="display:none;">
+          <div style="font-weight:bold; margin-bottom:10px;">İzlenecek Listesine Ekle</div>
+          <input id="t-title" placeholder="Film/Dizi adı" />
+          <select id="t-genre">
+            <option value="">Tür seç...</option>
+            <option>Dram</option><option>Aksiyon</option><option>Korku & Gizem</option>
+            <option>Romantik</option><option>Komedi</option><option>Anime</option>
+          </select>
+          <input id="t-director" placeholder="Yönetmen (opsiyonel)" />
+          <select id="t-who">
+            <option value="">Kim istiyor?</option>
+            <option>Zehra❤️</option><option>Mete❤️</option><option>İkimiz❤️❤️</option>
+          </select>
+          <textarea id="t-notes" placeholder="Neden izlemek istiyoruz?"></textarea>
+          <button class="btn-primary" id="add-to-watch">Ekle cnm</button>
+        </div>
+      </div>
+
+      <div class="main-panel">
+        <div class="card">
+          <div id="list-title" style="font-weight:bold; margin-bottom:15px; border-bottom:1px solid #4c000c; padding-bottom:10px;">İzlendi Listesi</div>
+          <div id="list">Yükleniyor...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal-recommend">
+    <div class="modal">
+      <h3>Bugün Ne İzlesekk??</h3>
+      <p id="recommend-text" style="margin:15px 0;"></p>
+      <button class="close-btn" id="close-rec">Kapat</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal-about">
+    <div class="modal">
+      <h3>Hakkında</h3>
+      <p style="margin:15px 0;">24.11.2025 tarihinde Zehra ve Mete için rumiş tarafından sevgiyle yapılmıştır. ❤️</p>
+      <button class="close-btn" id="close-about">Kapat</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMZiRklOPjCcrMTlZsZCBaEV1KOllGQzo",
+      authDomain: "film-elestirmenleri-bordo.firebaseapp.com",
+      projectId: "film-elestirmenleri-bordo",
+      storageBucket: "film-elestirmenleri-bordo.firebasestorage.app",
+      messagingSenderId: "650588268456",
+      appId: "1:650588268456:web:8d57b80e15ae20c51d1f9d",
+      measurementId: "G-66KSCW4099"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const moviesRef = collection(db, "movies_bordo");
+
+    // Seçiciler
+    const listEl = document.getElementById("list");
+    const tabWatched = document.getElementById("tab-watched");
+    const tabToWatch = document.getElementById("tab-to-watch");
+    const sectionWatched = document.getElementById("section-watched");
+    const sectionToWatch = document.getElementById("section-to-watch");
+
+    let mode = "watched";
+    let movies = [];
+
+    // Görünüm Değiştirme
+    function setMode(newMode) {
+      mode = newMode;
+      tabWatched.classList.toggle("active", mode === "watched");
+      tabToWatch.classList.toggle("active", mode === "to_watch");
+      sectionWatched.style.display = mode === "watched" ? "block" : "none";
+      sectionToWatch.style.display = mode === "to_watch" ? "block" : "none";
+      document.getElementById("list-title").textContent = mode === "watched" ? "İzlendi Listesi" : "İzlenecek Listesi";
+      renderList();
+    }
+
+    tabWatched.onclick = () => setMode("watched");
+    tabToWatch.onclick = () => setMode("to_watch");
+
+    // Listeyi Çizme
+    function renderList() {
+      const filtered = movies.filter(m => m.status === mode);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p style="font-size:.8rem; color:#9ca3af; text-align:center;">Liste henüz boş...</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      filtered.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).forEach(m => {
+        const div = document.createElement("div");
+        div.className = "item-card";
+        div.innerHTML = `
+          <button class="delete-btn" data-id="${m.id}">Sil</button>
+          ${m.status === "to_watch" ? `<button class="izledik-btn" data-id="${m.id}">İzledik!</button>` : ""}
+          <div class="item-title">${m.title} <span style="font-weight:normal; opacity:0.7; font-size:0.8rem;">(${m.genre})</span></div>
+          <div class="meta">${m.director ? 'Yön: ' + m.director : ''}</div>
+          ${m.status === "watched" ? `<div class="stars">${"⭐".repeat(m.rating || 0)}</div>` : ""}
+          <div style="font-size:0.85rem; margin:8px 0;">${m.notes || ""}</div>
+          <div class="who-tag">${m.who}</div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    // Veri Dinleme
+    onSnapshot(moviesRef, (snap) => {
+      movies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderList();
+    }, (err) => {
+      console.error("Firebase Hatası:", err);
+      listEl.innerHTML = "Veriler yüklenemedi. Lütfen Firebase kurallarını kontrol edin.";
+    });
+
+    // Veri Ekleme (İzlendi)
+    document.getElementById("add-watched").onclick = async () => {
+      const title = document.getElementById("w-title").value;
+      if (!title) return;
+      
+      await addDoc(moviesRef, {
+        title,
+        genre: document.getElementById("w-genre").value,
+        director: document.getElementById("w-director").value,
+        who: document.getElementById("w-who").value,
+        rating: Number(document.getElementById("w-rating").value),
+        notes: document.getElementById("w-notes").value,
+        watchedDate: document.getElementById("w-date").value,
+        status: "watched",
+        createdAt: serverTimestamp()
+      });
+    };
+
+    // Veri Ekleme (İzlenecek)
+    document.getElementById("add-to-watch").onclick = async () => {
+      const title = document.getElementById("t-title").value;
+      if (!title) return;
+
+      await addDoc(moviesRef, {
+        title,
+        genre: document.getElementById("t-genre").value,
+        director: document.getElementById("t-director").value,
+        who: document.getElementById("t-who").value,
+        notes: document.getElementById("t-notes").value,
+        status: "to_watch",
+        createdAt: serverTimestamp()
+      });
+    };
+
+    // Silme ve Durum Güncelleme
+    listEl.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.classList.contains("delete-btn")) {
+        await deleteDoc(doc(db, "movies_bordo", id));
+      }
+      if (e.target.classList.contains("izledik-btn")) {
+        await updateDoc(doc(db, "movies_bordo", id), {
+          status: "watched",
+          rating: 5,
+          watchedDate: new Date().toISOString().split('T')[0]
+        });
+      }
+    };
+
+    // Modallar
+    document.getElementById("tab-about").onclick = () => document.getElementById("modal-about").classList.add("active");
+    document.getElementById("close-about").onclick = () => document.getElementById("modal-about").classList.remove("active");
+    
+    document.getElementById("tab-recommend").onclick = () => {
+      const toWatch = movies.filter(m => m.status === "to_watch");
+      const recText = document.getElementById("recommend-text");
+      if(toWatch.length === 0) {
+        recText.textContent = "İzlenecek listeniz boş, önce bir şeyler ekleyin! ❤️";
+      } else {
+        const random = toWatch[Math.floor(Math.random() * toWatch.length)];
+        recText.innerHTML = `Bence bugün <b>${random.title}</b> izlemelisiniz! 🍿`;
+      }
+      document.getElementById("modal-recommend").classList.add("active");
+    };
+    document.getElementById("close-rec").onclick = () => document.getElementById("modal-recommend").classList.remove("active");
+
+  </script>
+</body>
+</html>
